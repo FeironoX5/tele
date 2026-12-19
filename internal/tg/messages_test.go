@@ -329,7 +329,7 @@ func TestForwardMessages_RestrictedIsForbidden(t *testing.T) {
 
 func TestBuildSendRequest_WithReply(t *testing.T) {
 	peer := &tg.InputPeerUser{UserID: 10, AccessHash: 20}
-	req := buildSendRequest(peer, "hello", 123, 42, 0, nil)
+	req := buildSendRequest(peer, "hello", 123, 42, 0, nil, "")
 	require.NotNil(t, req.ReplyTo)
 	replyTo, ok := req.ReplyTo.(*tg.InputReplyToMessage)
 	require.True(t, ok)
@@ -338,7 +338,7 @@ func TestBuildSendRequest_WithReply(t *testing.T) {
 
 func TestBuildSendRequest_WithoutReply(t *testing.T) {
 	peer := &tg.InputPeerUser{UserID: 10}
-	req := buildSendRequest(peer, "hello", 123, 0, 0, nil)
+	req := buildSendRequest(peer, "hello", 123, 0, 0, nil, "")
 	assert.Nil(t, req.ReplyTo)
 }
 
@@ -348,8 +348,8 @@ func TestBuildSendRequest_WithoutReply(t *testing.T) {
 func TestBuildSendRequest_CarriesTheCallerRandomIDUnchanged(t *testing.T) {
 	peer := &tg.InputPeerUser{UserID: 10}
 
-	first := buildSendRequest(peer, "hello", 4242, 0, 0, nil)
-	second := buildSendRequest(peer, "hello", 4242, 0, 0, nil)
+	first := buildSendRequest(peer, "hello", 4242, 0, 0, nil, "")
+	second := buildSendRequest(peer, "hello", 4242, 0, 0, nil, "")
 
 	assert.Equal(t, int64(4242), first.RandomID)
 	assert.Equal(t, first.RandomID, second.RandomID)

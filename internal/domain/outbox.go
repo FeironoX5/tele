@@ -40,6 +40,7 @@ const (
 // OutboxMessage is the payload of an OutboxText entry.
 type OutboxMessage struct {
 	Text         string          `json:"text"`
+	RichText     string          `json:"richText,omitempty"` // local markdown -> rich message (layer 227), non-empty overrides Entities
 	Entities     []MessageEntity `json:"entities,omitempty"`
 	ReplyToMsgID int             `json:"reply_to,omitempty"`
 }

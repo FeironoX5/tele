@@ -425,7 +425,7 @@ func (s *stubClient) ForwardMessages(_ context.Context, _ domain.Peer, to domain
 	return s.err
 }
 
-func (s *stubClient) SendMessage(_ context.Context, peer domain.Peer, text string, replyTo, topic int, ents []domain.MessageEntity, randomID int64) (domain.Message, error) {
+func (s *stubClient) SendMessage(_ context.Context, peer domain.Peer, text string, replyTo, topic int, ents []domain.MessageEntity, randomID int64, _ string) (domain.Message, error) {
 	s.sendMu.Lock()
 	s.sendCount++
 	s.sentText = text

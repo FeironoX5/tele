@@ -24,7 +24,13 @@ type SendRequest struct {
 	ReplyToMsgID int
 	// TopicID is the forum topic the message was composed in, 0 outside a
 	// forum (#275).
+	// TopicID is the forum topic the message was composed in, 0 outside a
+	// forum (#275).
 	TopicID int
+	// RichText, when non-empty, is local-parsed into a rich (layer-227) message
+	// instead of the flat Text+Entities path (user accounts; bot server-side
+	// parse is deliberately not used here).
+	RichText string `json:"richText,omitempty"`
 }
 
 // NewRef returns a fresh idempotency key. Callers generate one per composed
@@ -60,7 +66,7 @@ func (o *Owner) Send(ctx context.Context, req SendRequest) error {
 		RandomID:  outbox.RandomIDFor(req.Ref),
 		Kind:      domain.OutboxText,
 		State:     domain.OutboxQueued,
-		Message:   &domain.OutboxMessage{Text: req.Text, Entities: req.Entities, ReplyToMsgID: req.ReplyToMsgID},
+		Message: &domain.OutboxMessage{Text: req.Text, RichText: req.RichText, Entities: req.Entities, ReplyToMsgID: req.ReplyToMsgID},
 		CreatedAt: time.Now(),
 	}
 	added, isNew, err := o.outbox.Add(entry)

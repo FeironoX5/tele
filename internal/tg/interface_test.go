@@ -81,7 +81,7 @@ func (m *mockClient) RefreshMessages(_ context.Context, _ domain.Peer, _ []int) 
 	return nil, nil
 }
 
-func (m *mockClient) SendMessage(_ context.Context, _ domain.Peer, text string, _, _ int, _ []domain.MessageEntity, _ int64) (domain.Message, error) {
+func (m *mockClient) SendMessage(_ context.Context, _ domain.Peer, text string, _, _ int, _ []domain.MessageEntity, _ int64, _ string) (domain.Message, error) {
 	m.sent = append(m.sent, text)
 	return domain.Message{}, nil
 }

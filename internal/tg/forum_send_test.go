@@ -19,7 +19,7 @@ func replyTo(t *testing.T, r tg.InputReplyToClass) *tg.InputReplyToMessage {
 func TestSendsIntoATopicNameIt(t *testing.T) {
 	peer := &tg.InputPeerChannel{ChannelID: 50}
 
-	text := buildSendRequest(peer, "hi", 7, 0, 12, nil)
+	text := buildSendRequest(peer, "hi", 7, 0, 12, nil, "")
 	assert.Equal(t, 12, replyTo(t, text.ReplyTo).ReplyToMsgID)
 
 	media := buildSendMediaRequest(peer, &tg.InputMediaEmpty{}, "", 7, 40, 12, nil)

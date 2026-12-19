@@ -61,6 +61,7 @@ func newSendCmd(o *options) *cobra.Command {
 	f := cmd.Flags()
 	f.IntVar(&q.topic, "topic", 0, "the topic of a forum to send to, by id; General when left out")
 	f.BoolVar(&q.plain, "plain", false, "send the text as it is, with no markup read in it")
+	f.BoolVar(&q.richMd, "rich-md", false, "send the text as a Telegram rich message (local markdown -> blocks) instead of markup entities")
 	f.DurationVar(&q.timeout, "timeout", 30*time.Second, "how long to wait for the message to go")
 	f.BoolVar(&q.noWait, "no-wait", false, "return once the message is queued, without waiting for it to go")
 	f.StringVar(&q.ref, "ref", "", "name the send, so that running the same command again does not send it twice")
@@ -72,6 +73,7 @@ func newSendCmd(o *options) *cobra.Command {
 type sendQuery struct {
 	topic   int
 	plain   bool
+	richMd  bool
 	timeout time.Duration
 	noWait  bool
 	ref     string
@@ -118,7 +120,12 @@ func sendMessage(ctx context.Context, acc accountSurface, out io.Writer, chat, t
 	if req.Ref == "" {
 		req.Ref = core.NewRef()
 	}
-	if !q.plain {
+	switch {
+	case q.richMd:
+		// local markdown -> rich message (layer 227); no markup entities
+		req.RichText = text
+		req.Entities = nil
+	case !q.plain:
 		req.Text, req.Entities = markup.Parse(text)
 	}
 	if err := acc.Send(ctx, req); err != nil {

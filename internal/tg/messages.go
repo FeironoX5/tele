@@ -2,12 +2,14 @@ package tg
 
 import (
 	"context"
+	"strings"
 	"crypto/rand"
 	"encoding/binary"
 	"fmt"
 	"time"
 
 	"github.com/gotd/td/tg"
+	richpkg "github.com/gotd/td/telegram/message/rich"
 	"go.uber.org/zap"
 
 	"github.com/sorokin-vladimir/tele/internal/domain"
@@ -173,7 +175,7 @@ func buildAfterRepliesRequest(peer tg.InputPeerClass, topicID, afterID, limit in
 	return &tg.MessagesGetRepliesRequest{Peer: peer, MsgID: topicID, OffsetID: afterID, AddOffset: -limit, Limit: limit}
 }
 
-func (c *GotdClient) SendMessage(ctx context.Context, peer domain.Peer, text string, replyToMsgID, topicID int, entities []domain.MessageEntity, randomID int64) (domain.Message, error) {
+func (c *GotdClient) SendMessage(ctx context.Context, peer domain.Peer, text string, replyToMsgID, topicID int, entities []domain.MessageEntity, randomID int64, richText string) (domain.Message, error) {
 	api, err := c.acquireAPI()
 	if err != nil {
 		return domain.Message{}, err
@@ -183,7 +185,7 @@ func (c *GotdClient) SendMessage(ctx context.Context, peer domain.Peer, text str
 	inputPeer := peerToInput(peer)
 	var sent domain.Message
 	err = WithRetry(ctx, func() error {
-		updates, err := api.MessagesSendMessage(ctx, buildSendRequest(inputPeer, text, randomID, replyToMsgID, topicID, entities))
+		updates, err := api.MessagesSendMessage(ctx, buildSendRequest(inputPeer, text, randomID, replyToMsgID, topicID, entities, richText))
 		if err != nil {
 			c.log.Error("MessagesSendMessage failed", zap.Error(err))
 			return err
@@ -333,7 +335,7 @@ func buildForwardRequest(fromPeer, toPeer tg.InputPeerClass, ids []int, randomID
 	return req
 }
 
-func buildSendRequest(inputPeer tg.InputPeerClass, text string, randomID int64, replyToMsgID, topicID int, entities []domain.MessageEntity) *tg.MessagesSendMessageRequest {
+func buildSendRequest(inputPeer tg.InputPeerClass, text string, randomID int64, replyToMsgID, topicID int, entities []domain.MessageEntity, richText string) *tg.MessagesSendMessageRequest {
 	req := &tg.MessagesSendMessageRequest{
 		Peer:     inputPeer,
 		Message:  text,
@@ -342,7 +344,19 @@ func buildSendRequest(inputPeer tg.InputPeerClass, text string, randomID int64, 
 	if r := replyHeader(replyToMsgID, topicID); r != nil {
 		req.ReplyTo = r
 	}
-	if ent := convertToTGEntities(entities); len(ent) > 0 {
+	if richText != "" {
+		// spike: local markdown -> PageBlocks -> InputRichMessage (user-account path;
+		// server-side InputRichMessageHTML/Markdown parsing is bot-only).
+		blocks, perr := richpkg.ParseMarkdown(strings.NewReader(richText))
+		if perr == nil {
+			msg := richpkg.New(blocks...)
+			req.RichMessage = msg.Input()
+			req.Entities = nil
+		} else {
+			// fall back to plain text path on parse failure
+			req.Message = text
+		}
+	} else if ent := convertToTGEntities(entities); len(ent) > 0 {
 		req.Entities = ent
 	}
 	return req

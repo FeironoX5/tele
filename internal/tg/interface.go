@@ -67,7 +67,7 @@ type Client interface {
 	// randomID is the caller's deduplication key: Telegram deduplicates on it,
 	// so it must stay the same across every retry of one logical send. That is
 	// what makes an at-least-once outbox safe.
-	SendMessage(ctx context.Context, peer domain.Peer, text string, replyToMsgID, topicID int, entities []domain.MessageEntity, randomID int64) (domain.Message, error)
+	SendMessage(ctx context.Context, peer domain.Peer, text string, replyToMsgID, topicID int, entities []domain.MessageEntity, randomID int64, richText string) (domain.Message, error)
 	// GetParticipants returns mention candidates for a group/channel peer.
 	GetParticipants(ctx context.Context, peer domain.Peer) ([]domain.ChatMember, error)
 	// GetUser fetches a user's full profile. The address carries how the person
